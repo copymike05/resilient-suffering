@@ -1,7 +1,17 @@
 @import url("./reset.css");
 @import url("./global.css");
 
-.header {
+/*
+  Breakpoints: media queries can't use custom properties, so stick to these four.
+    38rem   large phone / small tablet
+    48rem   tablet
+    64rem   laptop
+    100rem  large desktop
+*/
+
+/* ---------- Header & navigation ---------- */
+
+.site-header {
   background: linear-gradient(
     var(--dark-brown) 90%,
     var(--dark-dark-brown) 100%
@@ -15,6 +25,7 @@
     align-items: center;
     margin: 0 auto;
     max-width: 75rem;
+
     @media (width > 38rem) {
       flex-direction: row;
     }
@@ -23,7 +34,9 @@
   img {
     max-width: 15rem;
   }
+}
 
+.site-nav {
   ul {
     color: var(--white);
     display: flex;
@@ -34,49 +47,46 @@
     height: 3rem;
     gap: 1rem;
     font-size: large;
+  }
 
-    li {
-      text-decoration: none;
+  /* Divider between links, drawn in CSS so screen readers don't announce it */
+  li + li {
+    border-left: 1px solid currentColor;
+    padding-left: 1rem;
+  }
+
+  a {
+    text-decoration: none;
+    text-underline-offset: 0.3em;
+
+    &:hover {
+      text-decoration: underline;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--white);
+      outline-offset: 4px;
+      border-radius: 2px;
+    }
+
+    &[aria-current="page"] {
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
     }
   }
 }
 
-.home-page-banner {
-  background-image: url("../assets/images/resilient-background-image.jpg");
+/* ---------- Photo banner ---------- */
+/* Use .banner plus a modifier (.banner--home, .banner--about) that sets the image.
+   Every banner shares the same heights so pages look consistent at each screen size. */
+
+.banner {
   background-size: cover;
-  background-position: calc(15rem + 70dvw) 0;
-  position: relative;
-  height: 40rem;
-
-  @media (width > 48rem) {
-    background-position: center;
-  }
-
-  .text-box {
-    color: var(--white);
-    font-family: "Times New Roman", Times, serif;
-    position: absolute;
-    bottom: 2rem;
-    text-align: center;
-    width: 100%;
-    padding: 2rem;
-    background-color: rgba(0, 0, 0, 0.51);
-    font-size: x-large;
-
-    @media (width > 38rem) {
-      font-size: xx-large;
-    }
-  }
-}
-
-.about-banner {
-  background-image: url("../assets/images/resilient-family.jpg");
-  background-size: cover;
-  position: relative;
   background-position: center;
-  height: 16rem;
+  position: relative;
+  height: 20rem;
 
-  @media (width > 36rem) {
+  @media (width > 38rem) {
     height: 30rem;
   }
 
@@ -88,14 +98,14 @@
     height: 50rem;
   }
 
-  .text-box {
+  .banner-text {
     color: var(--white);
     font-family: "Times New Roman", Times, serif;
     position: absolute;
     bottom: 1rem;
-    text-align: center;
     width: 100%;
     padding: 1rem;
+    text-align: center;
     background-color: rgba(0, 0, 0, 0.51);
     font-size: x-large;
 
@@ -103,7 +113,34 @@
       font-size: xx-large;
     }
   }
+
+  /* The banner headline is the page's h1, but keeps the banner's look */
+  h1 {
+    margin: 0;
+    font: inherit;
+  }
 }
+
+.banner--home {
+  background-image: url("../assets/images/resilient-background-image.jpg");
+  /* On narrow screens, keep the sapling (right of center) in frame */
+  background-position: 68% center;
+
+  @media (width > 48rem) {
+    background-position: center;
+
+    .banner-text {
+      bottom: 2rem;
+      padding: 2rem;
+    }
+  }
+}
+
+.banner--about {
+  background-image: url("../assets/images/resilient-family.jpg");
+}
+
+/* ---------- Main content ---------- */
 
 .main-text-wrapper {
   background: linear-gradient(
@@ -161,16 +198,15 @@
       border-radius: 1rem;
     }
   }
+
   .main-text {
     max-width: 85ch;
   }
 }
 
-.about-text-container {
-  margin: 0;
-}
+/* ---------- Footer ---------- */
 
-footer {
+.site-footer {
   background-color: var(--dark-brown);
   width: 100%;
   height: 4rem;
