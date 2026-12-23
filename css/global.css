@@ -6,11 +6,83 @@
   --mid-brown: #876245;
   --light-mid-brown: #b68d6f;
   --white: rgb(245, 243, 235);
+
+  /* Fonts are loaded from Google Fonts in each page's <head>.
+     Spec: .claude/context/reference/design-typography.md */
+  --font-body: "Lora", Georgia, serif;
+  --font-heading: "DM Serif Display", Georgia, serif;
+  --font-accent: "Cormorant Garamond", Georgia, serif;
+  --font-ui: "Montserrat", Arial, sans-serif;
 }
+
+/* ---------- Base typography ---------- */
 
 body {
   background-color: var(--light-brown);
+  color: var(--dark-dark-brown);
   display: flex;
   flex-direction: column;
-  font-family: Arial, Helvetica, sans-serif;
+  min-height: 100vh;
+  font-family: var(--font-body);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+
+  @media (width > 38rem) {
+    font-size: 1.125rem;
+  }
+}
+
+/* Main content fills the space, so the footer sits at the bottom on short pages */
+main {
+  flex: 1;
+}
+
+input,
+select,
+textarea {
+  font-family: var(--font-body);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-heading);
+  font-weight: 400;
+  line-height: 1.15;
+  margin: 0 0 0.5em;
+}
+
+h2 {
+  font-size: 1.875rem;
+
+  @media (width > 48rem) {
+    font-size: 2.25rem;
+  }
+}
+
+h3 {
+  font-size: 1.5rem;
+}
+
+/* Book subtitle and endorsement quotes */
+.subtitle,
+blockquote {
+  font-family: var(--font-accent);
+  font-style: italic;
+  font-weight: 500;
+}
+
+/* ---------- Utilities ---------- */
+
+/* Hidden on screen, still read by screen readers */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }

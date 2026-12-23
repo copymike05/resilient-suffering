@@ -4,50 +4,83 @@
 /*
   Breakpoints: media queries can't use custom properties, so stick to these four.
     38rem   large phone / small tablet
-    48rem   tablet
+    48rem   tablet (header switches between hamburger and inline links here)
     64rem   laptop
     100rem  large desktop
+
+  Shared components use a base class plus --modifier classes
+  (e.g. .btn + .btn--outline). Page-wide parts use a site- prefix.
 */
 
 /* ---------- Header & navigation ---------- */
+/* Markup lives in scripts/includes.js */
+
+:root {
+  --header-height: 5rem;
+
+  @media (width > 48rem) {
+    --header-height: 6rem;
+  }
+}
+
+/* The empty placeholder reserves the header's space and color before the
+   script fills it in, so the page doesn't jump on load. */
+#header {
+  min-height: var(--header-height);
+  background: var(--dark-brown);
+}
 
 .site-header {
+  position: relative;
+  z-index: 10;
+  color: var(--white);
   background: linear-gradient(
     var(--dark-brown) 90%,
     var(--dark-dark-brown) 100%
   );
+}
 
-  .header-content {
-    padding: 1rem;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    align-items: center;
-    margin: 0 auto;
-    max-width: 75rem;
+.site-header__inner {
+  max-width: 75rem;
+  min-height: var(--header-height);
+  margin: 0 auto;
+  padding: 0.75rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
 
-    @media (width > 38rem) {
-      flex-direction: row;
-    }
-  }
-
-  img {
-    max-width: 15rem;
+  @media (width > 38rem) {
+    padding-inline: 2rem;
   }
 }
 
-.site-nav {
-  ul {
-    color: var(--white);
-    display: flex;
-    align-items: center;
-    list-style-type: none;
-    padding: 1rem;
-    margin: 0;
-    height: 3rem;
-    gap: 1rem;
-    font-size: large;
+.site-header__logo {
+  display: block;
+
+  img {
+    width: 10rem;
+    height: auto;
+
+    @media (width > 48rem) {
+      width: 12.5rem;
+    }
   }
+
+  &:focus-visible {
+    outline: 2px solid var(--white);
+    outline-offset: 4px;
+    border-radius: 2px;
+  }
+}
+
+.site-nav__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
 
   /* Divider between links, drawn in CSS so screen readers don't announce it */
   li + li {
@@ -56,8 +89,13 @@
   }
 
   a {
+    font-family: var(--font-ui);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
     text-decoration: none;
-    text-underline-offset: 0.3em;
+    text-underline-offset: 0.4em;
 
     &:hover {
       text-decoration: underline;
@@ -76,9 +114,179 @@
   }
 }
 
+/* Hamburger button: hidden on desktop */
+.site-nav__toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.25rem;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--white);
+    outline-offset: 2px;
+  }
+}
+
+/* Three bars drawn in CSS; they turn into an X when the menu is open */
+.site-nav__toggle-icon,
+.site-nav__toggle-icon::before,
+.site-nav__toggle-icon::after {
+  display: block;
+  width: 1.5rem;
+  height: 2px;
+  background: currentColor;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.site-nav__toggle-icon {
+  position: relative;
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    left: 0;
+  }
+
+  &::before {
+    top: -7px;
+  }
+
+  &::after {
+    top: 7px;
+  }
+}
+
+.site-nav__toggle[aria-expanded="true"] .site-nav__toggle-icon {
+  background: transparent;
+
+  &::before {
+    transform: translateY(7px) rotate(45deg);
+  }
+
+  &::after {
+    transform: translateY(-7px) rotate(-45deg);
+  }
+}
+
+/* Mobile: links collapse into a dropdown panel under the header */
+@media (width <= 48rem) {
+  .site-nav__toggle {
+    display: flex;
+  }
+
+  .site-nav__list {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 0.25rem 1.5rem 1rem;
+    background: var(--dark-brown);
+    box-shadow: 0 0.75rem 1.5rem rgb(62 42 27 / 0.35);
+
+    li + li {
+      border-left: 0;
+      padding-left: 0;
+      border-top: 1px solid rgb(245 243 235 / 0.15);
+    }
+
+    a {
+      display: block;
+      padding: 0.9rem 0;
+    }
+  }
+
+  .site-header.is-open .site-nav__list {
+    display: flex;
+  }
+}
+
+/* ---------- Footer ---------- */
+/* Markup lives in scripts/includes.js */
+
+.site-footer {
+  background: var(--dark-dark-brown);
+  color: var(--white);
+}
+
+.site-footer__inner {
+  max-width: 75rem;
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+  text-align: center;
+
+  @media (width > 64rem) {
+    flex-direction: row;
+    justify-content: space-between;
+    padding-inline: 2rem;
+    text-align: left;
+  }
+}
+
+.site-footer__logo img {
+  width: 8.5rem;
+  height: auto;
+}
+
+.site-footer__nav ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem 1.5rem;
+}
+
+.site-footer__nav a,
+.site-footer__copy a {
+  text-decoration: none;
+  text-underline-offset: 0.35em;
+
+  &:hover,
+  &[aria-current="page"] {
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--white);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+}
+
+.site-footer__nav a {
+  font-family: var(--font-ui);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.site-footer__copy {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
 /* ---------- Photo banner ---------- */
-/* Use .banner plus a modifier (.banner--home, .banner--about) that sets the image.
-   Every banner shares the same heights so pages look consistent at each screen size. */
+/* Use .banner plus a modifier (.banner--home, .banner--about, .banner--contact)
+   that sets the image. Every banner shares the same heights so pages look
+   consistent at each screen size. */
 
 .banner {
   background-size: cover;
@@ -100,24 +308,24 @@
 
   .banner-text {
     color: var(--white);
-    font-family: "Times New Roman", Times, serif;
     position: absolute;
     bottom: 1rem;
     width: 100%;
-    padding: 1rem;
+    padding: 1rem 1.5rem;
     text-align: center;
     background-color: rgba(0, 0, 0, 0.51);
-    font-size: x-large;
-
-    @media (width > 38rem) {
-      font-size: xx-large;
-    }
   }
 
-  /* The banner headline is the page's h1, but keeps the banner's look */
+  /* The banner caption is the page's h1 */
   h1 {
-    margin: 0;
-    font: inherit;
+    margin: 0 auto;
+    max-width: 60rem;
+    font-size: 1.625rem;
+    line-height: 1.25;
+
+    @media (width > 48rem) {
+      font-size: 2.25rem;
+    }
   }
 }
 
@@ -126,12 +334,16 @@
   /* On narrow screens, keep the sapling (right of center) in frame */
   background-position: 68% center;
 
+  h1 {
+    font-style: italic;
+  }
+
   @media (width > 48rem) {
     background-position: center;
 
     .banner-text {
       bottom: 2rem;
-      padding: 2rem;
+      padding: 1.5rem 2rem;
     }
   }
 }
@@ -140,9 +352,22 @@
   background-image: url("../assets/images/resilient-family.jpg");
 }
 
-/* ---------- Main content ---------- */
+/* Same photo as Home for now; the client is supplying new ones */
+.banner--contact {
+  background-image: url("../assets/images/resilient-background-image.jpg");
+  background-position: 68% center;
 
-.main-text-wrapper {
+  @media (width > 48rem) {
+    background-position: center;
+  }
+}
+
+/* ---------- Sections (background bands) ---------- */
+/* .section = tan band with darker edges. --light and --dark change the band.
+   Content goes in .section__inner to keep it centered at a readable width. */
+
+.section {
+  padding-block: 3rem;
   background: linear-gradient(
     90deg,
     var(--light-mid-brown) 0%,
@@ -152,7 +377,7 @@
   );
 
   @media (width > 64rem) {
-    padding-top: 4rem;
+    padding-block: 4.5rem;
   }
 
   @media (width > 100rem) {
@@ -164,50 +389,580 @@
       var(--mid-brown) 100%
     );
   }
+}
 
-  .main-text-container {
-    max-width: 75rem;
-    margin: 2rem auto 8rem;
+.section--light {
+  background: var(--lighter-brown);
+}
+
+.section--dark {
+  background: var(--dark-brown);
+  color: var(--white);
+}
+
+.section__inner {
+  max-width: 75rem;
+  margin-inline: auto;
+  padding-inline: 1.5rem;
+
+  @media (width > 38rem) {
     padding-inline: 2rem;
-    display: flex;
-    flex-direction: column;
-
-    @media (width > 64rem) {
-      flex-direction: row;
-    }
-
-    img {
-      max-width: 30rem;
-      width: 100%;
-      margin: 4rem 0 0 0;
-      object-fit: contain;
-      align-self: self-start;
-      border-radius: 1rem;
-
-      @media (width > 64rem) {
-        margin: 1rem 0 0 2rem;
-      }
-    }
-
-    &.about-text {
-      margin: 2rem auto 0;
-    }
-
-    &.credentials {
-      background-color: var(--lighter-brown);
-      border-radius: 1rem;
-    }
-  }
-
-  .main-text {
-    max-width: 85ch;
   }
 }
 
-/* ---------- Footer ---------- */
+/* Centered, narrower column for short intro text */
+.section__inner--narrow {
+  max-width: 46rem;
+  text-align: center;
+}
 
-.site-footer {
-  background-color: var(--dark-brown);
+/* Several blocks stacked inside one section, with even spacing */
+.section__inner--stack {
+  display: grid;
+  gap: 4rem;
+
+  @media (width > 64rem) {
+    gap: 5rem;
+  }
+}
+
+/* No extra space above the first element in a box */
+:where(.section__inner, .card, .split__text, .book-promo__body) > :first-child {
+  margin-top: 0;
+}
+
+/* ---------- Buttons ---------- */
+
+.btn {
+  display: inline-block;
+  padding: 0.95em 1.7em;
+  border: 1px solid var(--dark-brown);
+  border-radius: 0.25rem;
+  background: var(--dark-brown);
+  color: var(--white);
+  font-family: var(--font-ui);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  text-decoration: none;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+
+  &:hover {
+    background: var(--dark-dark-brown);
+    border-color: var(--dark-dark-brown);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--dark-dark-brown);
+    outline-offset: 3px;
+  }
+}
+
+.btn--outline {
+  background: transparent;
+  color: var(--dark-dark-brown);
+
+  &:hover {
+    background: var(--dark-brown);
+    border-color: var(--dark-brown);
+    color: var(--white);
+  }
+}
+
+/* Light button for dark sections */
+.btn--light {
+  background: var(--light-brown);
+  border-color: var(--light-brown);
+  color: var(--dark-dark-brown);
+
+  &:hover {
+    background: var(--white);
+    border-color: var(--white);
+  }
+
+  &:focus-visible {
+    outline-color: var(--white);
+  }
+}
+
+.btn-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+/* ---------- Small label above a heading ---------- */
+
+.label {
+  display: block;
+  margin: 0 0 0.75rem;
+  color: var(--dark-brown);
+  font-family: var(--font-ui);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+/* ---------- Card ---------- */
+
+.card {
+  background: var(--lighter-brown);
+  border-radius: 1rem;
+  padding: 1.5rem;
+
+  @media (width > 48rem) {
+    padding: 2rem 2.5rem;
+  }
+}
+
+.card--light {
+  background: var(--white);
+}
+
+/* ---------- Decorative divider (✦ ✦ ✦) ---------- */
+/* Mark up with aria-hidden="true": it's decoration only. */
+
+.sparkle-divider {
+  margin: 0 0 1rem;
+  color: var(--mid-brown);
+  font-size: 0.875rem;
+  letter-spacing: 1em;
+  text-align: center;
+  /* letter-spacing adds space after the last star too; balance it */
+  padding-left: 1em;
+
+  .section--dark & {
+    color: var(--light-mid-brown);
+  }
+}
+
+/* ---------- Text + image, side by side ---------- */
+/* Stacks on mobile (in source order); two columns from 64rem.
+   .split--media-first puts the image on the left on desktop
+   (put the image first in the HTML too, so it's on top on mobile). */
+
+.split {
+  display: grid;
+  gap: 2.5rem;
+  align-items: start;
+
+  @media (width > 64rem) {
+    grid-template-columns: 1fr minmax(0, 24rem);
+    gap: 3.5rem;
+  }
+}
+
+.split--media-first {
+  @media (width > 64rem) {
+    grid-template-columns: minmax(0, 22rem) 1fr;
+    align-items: center;
+  }
+}
+
+.split__media img {
   width: 100%;
-  height: 4rem;
+  height: auto;
+  border-radius: 1rem;
+}
+
+/* Tall photos shouldn't fill a whole phone screen */
+.split__media--tall {
+  max-width: 24rem;
+  width: 100%;
+  justify-self: center;
+}
+
+.text-link {
+  color: var(--dark-brown);
+  text-underline-offset: 0.3em;
+
+  &:hover {
+    color: var(--dark-dark-brown);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--dark-dark-brown);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+}
+
+/* ---------- Book promo ---------- */
+/* Cover + title block, used in three sizes:
+   --card  Home (in a light card)
+   --strip About (compact call to action)
+   --hero  The Book page (large) */
+
+.book-promo {
+  display: grid;
+  gap: 2rem;
+  align-items: center;
+
+  @media (width > 48rem) {
+    grid-template-columns: auto 1fr;
+    gap: 3rem;
+  }
+}
+
+/* Placeholder cover until the real image arrives: swap the div for an <img>
+   with the same class. */
+.book-promo__cover {
+  display: grid;
+  place-items: center;
+  width: 11rem;
+  aspect-ratio: 2 / 3;
+  justify-self: center;
+  border-radius: 0.75rem;
+  background: var(--light-mid-brown);
+  box-shadow: 0 1rem 2rem rgb(62 42 27 / 0.25);
+  color: var(--dark-dark-brown);
+  font-size: 0.875rem;
+  object-fit: cover;
+}
+
+.book-promo__title {
+  margin-bottom: 0.25em;
+  font-size: 2.25rem;
+}
+
+.book-promo__subtitle {
+  margin: 0;
+  color: var(--dark-brown);
+  font-size: 1.5rem;
+  line-height: 1.25;
+}
+
+.book-promo__body p:not([class]) {
+  max-width: 40rem;
+}
+
+.book-promo--card {
+  padding: 2rem 1.5rem;
+  border-radius: 1rem;
+  background: var(--lighter-brown);
+
+  @media (width > 48rem) {
+    padding: 2.5rem;
+  }
+
+  .book-promo__cover {
+    @media (width > 48rem) {
+      width: 13rem;
+    }
+  }
+
+  .book-promo__title {
+    @media (width > 48rem) {
+      font-size: 3rem;
+    }
+  }
+
+  .book-promo__subtitle {
+    @media (width > 48rem) {
+      font-size: 1.75rem;
+    }
+  }
+}
+
+/* ---------- Email signup (Home) ---------- */
+/* Not connected to a service yet: see the PLACEHOLDER comment in index.html. */
+
+.signup {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  max-width: 32rem;
+  margin: 1.5rem auto 0;
+}
+
+.signup .input {
+  flex: 1 1 15rem;
+}
+
+/* ---------- Form fields ---------- */
+
+.input {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--light-mid-brown);
+  border-radius: 0.375rem;
+  background: var(--white);
+  color: var(--dark-dark-brown);
+  line-height: 1.4;
+
+  &::placeholder {
+    color: var(--mid-brown);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--dark-brown);
+    outline-offset: 1px;
+  }
+}
+
+/* ---------- Columns ---------- */
+/* Equal columns: two from 48rem; .columns--3 makes three from 64rem. */
+
+.columns {
+  display: grid;
+  gap: 2.5rem;
+
+  @media (width > 48rem) {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 4rem;
+  }
+
+  > * > :first-child {
+    margin-top: 0;
+  }
+}
+
+.columns--3 {
+  gap: 1.5rem;
+
+  @media (width > 48rem) {
+    grid-template-columns: 1fr;
+  }
+
+  @media (width > 64rem) {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+  }
+}
+
+/* Centered heading above a group of cards */
+.section-heading {
+  margin-bottom: 2.5rem;
+  text-align: center;
+
+  h2 {
+    margin: 0;
+  }
+}
+
+/* ---------- Book promo: sizes ---------- */
+
+/* About: compact call to action */
+.book-promo--strip {
+  max-width: 44rem;
+  margin-inline: auto;
+
+  .book-promo__cover {
+    width: 8rem;
+  }
+
+  .book-promo__title {
+    font-size: 1.75rem;
+  }
+
+  .book-promo__subtitle {
+    font-size: 1.25rem;
+  }
+
+  @media (width <= 48rem) {
+    text-align: center;
+
+    .btn-group {
+      justify-content: center;
+    }
+  }
+}
+
+/* The Book page: large version, the title is the page's h1 */
+.book-promo--hero {
+  align-items: start;
+
+  .book-promo__cover {
+    width: 13rem;
+
+    @media (width > 48rem) {
+      width: 16rem;
+    }
+
+    @media (width > 64rem) {
+      width: 19rem;
+    }
+  }
+
+  .book-promo__title {
+    font-size: 2.5rem;
+
+    @media (width > 48rem) {
+      font-size: 3.25rem;
+    }
+  }
+
+  .book-promo__subtitle {
+    font-size: 1.625rem;
+
+    @media (width > 48rem) {
+      font-size: 2.125rem;
+    }
+  }
+}
+
+.book-promo__byline {
+  margin: 0.25rem 0 0;
+  color: var(--dark-brown);
+}
+
+/* ---------- Purchase box (The Book) ---------- */
+/* One .purchase__option card per format. More can sit side by side. */
+
+.purchase {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-top: 2rem;
+}
+
+.purchase__option {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+
+  /* Override the card's larger padding: this box is compact */
+  padding: 1rem 1.25rem;
+
+  @media (width > 48rem) {
+    padding: 1rem 1.25rem;
+  }
+
+  .label {
+    margin-bottom: 0.25rem;
+  }
+}
+
+.purchase__price {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 1.5rem;
+  line-height: 1.1;
+}
+
+.purchase__note {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--dark-brown);
+  font-size: 0.875rem;
+}
+
+/* ---------- Endorsements (The Book) ---------- */
+
+.endorsement {
+  margin: 0;
+
+  blockquote {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.35;
+  }
+
+  figcaption {
+    margin-top: 1rem;
+    color: var(--dark-brown);
+    font-size: 0.95rem;
+  }
+}
+
+/* ---------- Forms (Contact) ---------- */
+
+.form {
+  display: grid;
+  gap: 1.25rem;
+  margin-top: 1.5rem;
+
+  .btn {
+    justify-self: start;
+  }
+}
+
+.form__row {
+  display: grid;
+  gap: 1.25rem;
+
+  @media (width > 38rem) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.form__field {
+  display: grid;
+  gap: 0.4rem;
+
+  label {
+    font-size: 0.95rem;
+  }
+}
+
+textarea.input {
+  resize: vertical;
+}
+
+/* ---------- Contact ---------- */
+
+.contact-layout {
+  display: grid;
+  gap: 2.5rem;
+
+  @media (width > 64rem) {
+    grid-template-columns: 1.4fr 1fr;
+    gap: 3rem;
+    align-items: start;
+  }
+
+  > div > :first-child {
+    margin-top: 0;
+  }
+}
+
+.contact-aside {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.card__title {
+  font-size: 1.625rem;
+}
+
+.contact-aside__lines {
+  margin: 0;
+}
+
+/* ---------- Home ---------- */
+
+.inside-book p {
+  margin: 0;
+}
+
+.signup-band p {
+  margin: 0;
+}
+
+.signup-band h2 {
+  margin-bottom: 0.25em;
+}
+
+/* ---------- About ---------- */
+
+.credentials-list {
+  margin: 0;
+  padding-left: 1.25rem;
+
+  li + li {
+    margin-top: 0.35rem;
+  }
+}
+
+/* Leave room above "My story" when jumping to it from Home */
+#my-story {
+  scroll-margin-top: 2rem;
 }
