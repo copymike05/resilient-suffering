@@ -18,6 +18,10 @@
 :root {
   --header-height: 5rem;
 
+  /* The header is sticky, so in-page links (e.g. #my-story) stop below it
+     instead of hiding the heading underneath it */
+  scroll-padding-top: var(--header-height);
+
   @media (width > 48rem) {
     --header-height: 6rem;
   }
@@ -30,8 +34,10 @@
   background: var(--dark-brown);
 }
 
+/* Sticky: the menu stays at the top of the screen while scrolling */
 .site-header {
-  position: relative;
+  position: sticky;
+  top: 0;
   z-index: 10;
   color: var(--white);
   background: linear-gradient(
@@ -545,8 +551,9 @@
 
 /* ---------- Text + image, side by side ---------- */
 /* Stacks on mobile (in source order); two columns from 64rem.
-   .split--media-first puts the image on the left on desktop
-   (put the image first in the HTML too, so it's on top on mobile). */
+   Always put the text first in the HTML, so on mobile the heading leads and
+   two splits in a row never put two photos back to back.
+   .split--media-first moves the image to the left on desktop only. */
 
 .split {
   display: grid;
@@ -563,6 +570,10 @@
   @media (width > 64rem) {
     grid-template-columns: minmax(0, 22rem) 1fr;
     align-items: center;
+
+    .split__media {
+      order: -1;
+    }
   }
 }
 
@@ -962,7 +973,8 @@ textarea.input {
   }
 }
 
-/* Leave room above "My story" when jumping to it from Home */
+/* Extra room (on top of the sticky header's height) above "Tim's story"
+   when jumping to it from Home */
 #my-story {
   scroll-margin-top: 2rem;
 }

@@ -32,6 +32,13 @@ This is the project's persistent memory. AI reads it at the start of every sessi
   - Small deviation from the plan: `.label` and `.btn` styles live entirely in `styles.css` with the other components, not partly in `global.css`.
 - **Decision: hamburger menu on mobile** (Mike, to keep the header compact). The accessible toggle button lives in the shared header script (see above), so it isn't a separate component. Alternative considered: letting the links wrap onto two lines, which needs no JS.
 
+### 2026-12-22 — QA Round 1 fixes
+
+- **Sticky header** (Mike's request). Used `position: sticky`, not `fixed`: it keeps its own space, so the page needs no padding offset. `:root { scroll-padding-top: var(--header-height) }` keeps anchor links and keyboard focus out from under it. Watch for: anything later given `overflow: hidden` on an ancestor of the header (body, html) will silently break sticky.
+- **Rule for `.split`: text always comes first in the HTML.** `.split--media-first` moves the photo left on desktop only (`order: -1`). This stops photos stacking back to back on mobile, and keeps screen-reader order the same as visual order.
+- **Tim's name is now visible on Home** (byline plus the "Meet the author" heading) and in an About headline. Mike's concern: visitors should know who Tim is.
+- **Open:** the Contact banner look (Mike deciding). Mobile-sized banner images are deferred until the client's new photos arrive: the banners are 2400px wide (310 to 380 KB) and phones load the full size.
+
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 # OUTPUT-project-log.md — v1.0
